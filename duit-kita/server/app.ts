@@ -4,7 +4,7 @@ import { compress } from 'hono/compress';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import readXlsx from 'read-excel-file/node';
 import { z } from 'zod';
-import { groupChecklist, readCards, readChecklist, type Sheet } from '../shared/checklist.ts';
+import { groupChecklist, readBudget, readCards, readChecklist, type Sheet } from '../shared/checklist.ts';
 import { exportCsv, guessMapping, parseCsv, proposeRows, readLines, statementWarnings } from '../shared/csv.ts';
 import { isDay, shortMonth, todayKL } from '../shared/dates.ts';
 import { ctx, findTask, type Task } from '../shared/engine.ts';
@@ -232,7 +232,7 @@ export async function createApp(db: Db, cfg: { appUrl?: string; secret?: string;
     }));
   });
   const xlsxBody = z.object({ data: b64, name: z.string().max(200) });
-  app.post('/api/import/xlsx/preview', async c => { const b = xlsxBody.parse(await c.req.json()); const sheets = await sheetsOf(b.data); return c.json(await read(c, async (q, w) => { const s = await loadState(q, w); const { lines, ignored } = readChecklist(sheets); return { sheets: sheets.map(x => x.name), groups: groupChecklist(s, lines), ignored, cards: readCards(s, sheets, today()), hash: sha(b.data), seen: (await q('SELECT 1 FROM import_batch WHERE file_hash = $1 AND cancelled_at IS NULL', [sha(b.data)])).length > 0 }; })); });
+  app.post('/api/import/xlsx/preview', async c => { const b = xlsxBody.parse(await c.req.json()); const sheets = await sheetsOf(b.data); return c.json(await read(c, async (q, w) => { const s = await loadState(q, w); const { lines, ignored } = readChecklist(sheets); const budget = readBudget(s, sheets, today()), cards = readCards(s, sheets, today()); const used = new Set([...lines, ...ignored, ...budget, ...cards].map(x => x.sheet)); return { sheets: sheets.map(x => x.name), unread: sheets.map(x => x.name).filter(n => !used.has(n)), groups: [...groupChecklist(s, lines), ...budget], ignored, cards, hash: sha(b.data), seen: (await q('SELECT 1 FROM import_batch WHERE file_hash = $1 AND cancelled_at IS NULL', [sha(b.data)])).length > 0 }; })); });
   app.post('/api/import/xlsx', async c => {
     const m = z.object({ month, amount: sen, day: z.number().int().min(1).max(31).nullable(), due: day.nullable(), actual: sen.nullable(), ticks: z.tuple([z.boolean(), z.boolean()]) });
     const b = z.object({ name: z.string().max(200), hash: z.string().max(64), payAccount: idSchema.nullable(),

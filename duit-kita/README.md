@@ -53,7 +53,7 @@ The database user must be allowed to create a role; row-level security depends o
 ## Load your plan
 
 1. Sign in and open **menu → Import**.
-2. Choose your private setup file, a checklist spreadsheet (`.xlsx`) or a bank CSV.
+2. Choose your private setup file, a checklist or budget spreadsheet (`.xlsx`) or a bank CSV.
 3. Check the preview, then confirm. Nothing is saved before that.
 4. Open **menu → Accounts and balances** and confirm each balance against the bank app.
 
