@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+.env
+.env.*
+!.env.example
+*.log
+# Personal money data never belongs in git
+private/
+*-setup.json
+*-backup*.json
+*.csv
+*.xlsx
+*.xls
+*.numbers
+*-failed.png

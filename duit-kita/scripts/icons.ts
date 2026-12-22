@@ -1,0 +1,5 @@
+// Draws the app icons with a headless browser. Only needed if the design changes: node scripts/icons.ts
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright'); const b = await chromium.launch(); const p = await b.newPage();
+const svg = (s: number, k: number) => `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 100 100"><rect width="100" height="100" fill="#13264a"/><g transform="translate(50 50) scale(${k}) translate(-50 -50)"><circle cx="38" cy="50" r="24" fill="none" stroke="#c3d8ff" stroke-width="9"/><circle cx="62" cy="50" r="24" fill="none" stroke="#45d196" stroke-width="9"/><path d="M50 29.200a24 24 0 0 1 0 41.600" fill="none" stroke="#c3d8ff" stroke-width="9" transform="translate(0 0)"/></g></svg>`;
+for (const [f, s, k] of [['icon-192', 192, .92], ['icon-512', 512, .92], ['icon-maskable', 512, .72], ['apple-touch-icon', 180, .88]] as const) { await p.setViewportSize({ width: s, height: s }); await p.setContent(`<body style="margin:0">${svg(s, k)}`); await p.screenshot({ path: `public/${f}.png` }); } await b.close();
